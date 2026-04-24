@@ -269,7 +269,7 @@ new Chart(document.getElementById('c8'),{
   }
 });
 
-// Horizontal bars manual
+// Horizontal bars — 0 to 27 scale, ordered desc
 const items=[
   {label:'Vídeos em pacientes reais',n:23},
   {label:'Vídeos gravados em 360°',n:22},
@@ -279,22 +279,31 @@ const items=[
   {label:'Questões e testes de conhecimento',n:11},
   {label:'Aulas ao vivo',n:11},
   {label:'Discussão de casos clínicos',n:9},
-];
-const max=23;
-const shades=[T,'#1AAD80','#28BE8A',T2,'#6DCFB0','#7DD5B5','#8DDFC0',T3];
+].sort((a,b)=>b.n-a.n);
+
 const cont=document.getElementById('hbars');
-items.forEach((it,i)=>{
-  const pct=Math.round((it.n/27)*100);
-  const w=Math.round((it.n/max)*100);
+
+// scale ticks
+const tickRow=document.createElement('div');
+tickRow.style.cssText='display:flex;align-items:center;gap:12px;margin-bottom:10px';
+tickRow.innerHTML=`<div style="width:230px;flex-shrink:0"></div>
+  <div style="flex:1;display:flex;justify-content:space-between;padding:0 2px">
+    ${[0,5,10,15,20,27].map(v=>`<span style="font-size:10px;color:#9A9A96">${v}</span>`).join('')}
+  </div>`;
+cont.appendChild(tickRow);
+
+// grid line overlay
+items.forEach((it)=>{
+  const w=Math.round((it.n/27)*100);
   const div=document.createElement('div');
   div.className='hbar-item';
   div.innerHTML=`<div class="hbar-label">${it.label}</div>
-    <div class="hbar-track" style="flex:1">
-      <div class="hbar-fill" style="width:${w}%;background:${shades[i]}">
-        <span class="hbar-num" style="color:#fff;font-size:11px;font-weight:500">${pct}%</span>
+    <div class="hbar-track" style="flex:1;position:relative">
+      <div class="hbar-fill" style="width:${w}%;background:${T}">
+        <span style="color:#fff;font-size:11px;font-weight:500;padding-left:2px">${it.n}</span>
       </div>
-    </div>
-    <div class="hbar-count">${it.n} de 27</div>`;
+      ${[5,10,15,20].map(v=>`<div style="position:absolute;top:0;bottom:0;left:${Math.round(v/27*100)}%;width:1px;background:rgba(255,255,255,0.5);pointer-events:none"></div>`).join('')}
+    </div>`;
   cont.appendChild(div);
 });
 </script>
